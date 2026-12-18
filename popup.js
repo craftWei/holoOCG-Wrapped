@@ -1,5 +1,1 @@
-const status = document.getElementById('status');
-browser.runtime.sendMessage({type:'AUTH_STATUS'}).then(r => status.textContent = r.ready ? 'Bushi Navi API session detected.' : 'No API session detected yet. Visit My Events and reopen this popup.');
-document.getElementById('open').addEventListener('click', async () => { await browser.runtime.sendMessage({type:'OPEN_EXPORT'}); window.close(); });
-
-document.getElementById('wrapped').addEventListener('click', async () => { await browser.runtime.sendMessage({type:'OPEN_WRAPPED'}); window.close(); });
+document.getElementById('open').onclick=()=>browser.runtime.sendMessage({type:'OPEN_WRAPPED'});document.getElementById('export').onclick=async()=>{await browser.tabs.create({url:browser.runtime.getURL('progress.html?year='+encodeURIComponent(Number(document.getElementById('year').value)||2026))});};browser.runtime.onMessage.addListener(m=>{if(m.type==='PROGRESS')document.getElementById('status').textContent=m.text;});
