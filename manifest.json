@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Bushi Stats Exporter",
+  "version": "1.0.2",
+  "description": "Developed by CraftWork. Export Bushi Navi match history and explore your hOCG Wrapped.",
+  "permissions": [
+    "webRequest",
+    "downloads",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://www.en.bushi-navi.com/*",
+    "https://api-user.en.bushi-navi.com/*",
+    "https://en.hololive-official-cardgame.com/*"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "action": {
+    "default_title": "Bushi Stats Exporter",
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "bushi-stats-exporter@example.local"
+    }
+  }
+}
