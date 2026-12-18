@@ -89,3 +89,5 @@ body.light-mode .export-dialog select{background:#fff;color:#472345;border:1px s
 body.light-mode .export-dialog button{background:#a11669;color:white;border:1px solid #85104f;text-shadow:none}
 body.light-mode .export-dialog button:hover,body.light-mode .export-dialog button:focus-visible{background:#80104e;color:white}
 body.light-mode .export-dialog input[type=radio]{accent-color:#a11669}
+
+.demo-art-multi{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;width:min(650px,95%)}.demo-art-multi img{width:min(48%,300px);height:auto;max-height:210px;object-fit:contain}.demo-art-multi img:only-child{width:min(100%,400px)}@media(max-width:520px){.demo-art-multi{gap:6px;padding:8px}.demo-art-multi img{max-height:145px}}
