@@ -46,3 +46,46 @@ body.light-mode #themeToggle{font-weight:850}
 .rival-filters .rival-meta-select,.rival-filters #cupOnlyToggle{display:block;box-sizing:border-box;width:240px;margin:0;align-self:flex-end;border-radius:12px}
 .rival-filters .rival-meta-select option{border:0;border-radius:0;padding:4px;background:#34205e;color:#fff}
 body.light-mode .rival-filters .rival-meta-select option{background:#eee3ff;color:#29203f;border-radius:0}
+
+/* Readable highlights and card labels in light mode */
+body.light-mode .most-card p,body.light-mode .prize-group h2,body.light-mode .prize-item small,body.light-mode .pile-card span,body.light-mode .meta-info div[style]{color:#422461!important;text-shadow:0 1px 1px #fff}
+body.light-mode .pile-card span{background:#fff3ff}
+
+.month-column{position:relative;cursor:help}.month-column:hover{z-index:30}.month-column::after{content:attr(data-tip);white-space:pre-line;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);min-width:180px;max-width:280px;width:max-content;padding:10px 12px;background:#241540;color:#fff;border:1px solid #cbb4ee;border-radius:8px;box-shadow:0 8px 25px #0005;font-size:12px;line-height:1.4;opacity:0;visibility:hidden;pointer-events:none;z-index:50}.month-column:hover::after,.month-column:focus-visible::after{opacity:1;visibility:visible}body.light-mode .month-column::after{background:#fff;color:#2b2044;border-color:#68528a}
+
+.month-column::after{display:none!important;content:none!important}.month-detail{padding:12px;margin:10px 0;background:#241540;color:white;border-radius:12px;white-space:pre-line;overflow-wrap:anywhere}body.light-mode .month-detail{background:#eee6fa;color:#30204b}.month-chart{max-width:100%;min-width:0}#slide{overflow-x:hidden}
+
+/* Smooth event detail expansion without horizontal overflow */
+.month-detail{display:grid;grid-template-rows:1fr;max-height:360px;overflow:hidden;transition:max-height .38s cubic-bezier(.22,1,.36,1),padding .38s ease,opacity .28s ease;opacity:1;will-change:max-height}
+@media(prefers-reduced-motion:reduce){.month-detail{transition:none}}
+
+.export-overlay{position:fixed;inset:0;background:#09051acb;display:grid;place-items:center;z-index:9999;padding:16px}.export-dialog{width:min(440px,100%);padding:26px;background:#241540;color:white;border-radius:18px;box-shadow:0 15px 55px #0008}.export-dialog label{display:block;margin:16px 0}.export-dialog button{padding:10px 18px;margin:10px 8px 0 0;border-radius:9px;cursor:pointer}.demo-slide{text-align:center}.demo-slide img{width:min(400px,95%);max-height:260px;object-fit:contain}.demo-slide p{font-size:clamp(20px,3vw,30px);font-weight:700;line-height:1.4}
+
+.demo-slide{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:760px;margin:0 auto;text-align:center}.demo-slide .subtitle{margin:2px 0;font-size:clamp(17px,2.4vw,23px)}.demo-art{width:min(420px,88%);padding:14px;border-radius:24px;background:#ffffff16;box-shadow:0 12px 35px #160d2a45}.demo-slide .demo-art img{display:block;width:100%;max-height:225px;object-fit:contain}.demo-punchline{font-size:clamp(20px,3vw,29px);line-height:1.35;margin:2px 0 0}.demo-punchline strong{color:#d7ff8c}@media(max-width:600px){.demo-art{width:min(310px,90%);padding:10px}.demo-slide{gap:8px}.demo-slide .demo-art img{max-height:180px}}
+
+.month-column.is-selected .month-track{outline:3px solid #d7ff8c;outline-offset:3px;border-radius:8px}.month-column.is-selected>span{color:#d7ff8c;font-weight:800}.month-detail-heading{display:block;font-size:20px;color:#d7ff8c;margin-bottom:8px}.month-detail-body{display:block;white-space:pre-line}body.light-mode .month-detail-heading{color:#6030a0}
+
+.export-dialog select{display:block;width:100%;padding:11px;border-radius:9px;margin:8px 0 14px;background:#fff;color:#241540;font:inherit}.export-dialog select:focus-visible{outline:3px solid #d7ff8c}
+
+/* Light theme: berry-pink accents replace lime green throughout slides. */
+body.light-mode .accent,body.light-mode .eyebrow,body.light-mode .most-card p,body.light-mode .demo-punchline strong,body.light-mode .month-detail-heading,body.light-mode .month-column.is-selected>span{color:#a11669!important;text-shadow:none}
+body.light-mode .rivals-toggle,body.light-mode .rival-meta-select,body.light-mode .rival-filters #cupOnlyToggle{color:#96145f!important;border-color:#a11669!important}
+body.light-mode .rivals-toggle:hover,body.light-mode .rival-meta-select:hover,body.light-mode .rival-filters #cupOnlyToggle:hover{background:#f6c3e1!important;color:#69103f!important}
+body.light-mode .month-column.is-selected .month-track{outline-color:#a11669}
+body.light-mode .month-bar{background:linear-gradient(180deg,#e45da5,#a11669)!important}
+body.light-mode .month-bar.peak{background:linear-gradient(180deg,#f57bb8,#85104f)!important}
+body.light-mode .bar span{background:linear-gradient(90deg,#bb2c80,#e86aae)!important}
+body.light-mode .month-column strong{color:#5e174b}
+body.light-mode .month-track{background:rgba(112,42,100,.17)}
+body.light-mode .export-dialog select:focus-visible{outline-color:#a11669}
+body.light-mode .prize-group h2,body.light-mode .month-detail-heading{color:#a11669!important}
+
+/* Match the Save Summary PNG dialog to the active light theme. */
+body.light-mode .export-overlay{background:rgba(54,31,74,.35)}
+body.light-mode .export-dialog{background:linear-gradient(145deg,#fff4fb,#f2e8ff);color:#382044;border:1px solid #d89ac2;box-shadow:0 18px 55px rgba(65,30,75,.24);text-shadow:none}
+body.light-mode .export-dialog h2{color:#93135e}
+body.light-mode .export-dialog p,body.light-mode .export-dialog label{color:#42234d;text-shadow:none}
+body.light-mode .export-dialog select{background:#fff;color:#472345;border:1px solid #a11669}
+body.light-mode .export-dialog button{background:#a11669;color:white;border:1px solid #85104f;text-shadow:none}
+body.light-mode .export-dialog button:hover,body.light-mode .export-dialog button:focus-visible{background:#80104e;color:white}
+body.light-mode .export-dialog input[type=radio]{accent-color:#a11669}
