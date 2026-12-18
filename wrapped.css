@@ -19,3 +19,30 @@
 .mat-pile{gap:10px}.mat-card{margin:0 -8px 15px 0}.mat-card img{height:120px;width:185px;object-fit:contain;background:#ffffff12}
 
 .hocg-title-logo{display:block;width:min(360px,75%);max-height:110px;object-fit:contain;margin:20px auto 25px;filter:drop-shadow(0 5px 15px #0005)}
+
+/* Familiar Faces filters: vertically aligned matching controls */
+.rival-filters{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin:0 0 16px}
+.rival-filter-label{font-size:.85rem;font-weight:750;color:#fff;align-self:flex-end}
+.rival-meta-select,.rival-filters #cupOnlyToggle{width:240px;min-height:46px;border:1px solid #d7ff8c;border-radius:12px;background:#ffffff18;color:#d7ff8c;padding:10px 15px;font:750 14px system-ui,sans-serif;text-align:center;cursor:pointer}
+.rival-meta-select option{background:#34205e;color:#fff}
+.rival-meta-select:hover,.rival-meta-select:focus-visible,.rival-filters #cupOnlyToggle:hover{background:#d7ff8c;color:#25134a}
+
+/* Optional Producer's Letter pastel light theme. Default dark theme remains unchanged. */
+body.light-mode{background:linear-gradient(120deg,#9edcff 0%,#c2cbff 44%,#d8c6ff 70%,#f5b0ff 100%);color:#24203d;text-shadow:0 1px 2px rgba(255,255,255,.75)}
+body.light-mode .brand,body.light-mode .headline,body.light-mode .subtitle,body.light-mode .eyebrow,body.light-mode .label,body.light-mode .rank,body.light-mode .rank strong,body.light-mode .rank small,body.light-mode .award,body.light-mode .award small,body.light-mode .award span,body.light-mode .prize-note,body.light-mode footer,body.light-mode header,body.light-mode .rival-filter-label{color:#24203d;text-shadow:0 1px 2px rgba(255,255,255,.85)}
+body.light-mode .accent,body.light-mode .number,body.light-mode .rank b,body.light-mode .brand b{color:#54277e;text-shadow:0 1px 2px rgba(255,255,255,.8)}
+body.light-mode .card,body.light-mode .award{background:rgba(255,255,255,.55);border-color:rgba(55,35,90,.25);box-shadow:0 4px 18px rgba(75,50,110,.12)}
+body.light-mode button,body.light-mode .rivals-toggle,body.light-mode .rival-meta-select,body.light-mode .rival-filters #cupOnlyToggle{background:rgba(255,255,255,.55);color:#29203f;border-color:#68528a;text-shadow:0 1px 1px rgba(255,255,255,.8)}
+body.light-mode button:hover,body.light-mode button:focus-visible,body.light-mode .rival-meta-select:hover,body.light-mode .rival-meta-select:focus-visible{background:#eee3ff;color:#231538}
+body.light-mode select option{background:#eee3ff;color:#29203f}
+body.light-mode .bar{background:rgba(70,50,100,.2)}
+body.light-mode .bar span{background:linear-gradient(90deg,#7a64bc,#b25ec1)}
+body.light-mode .rank{border-color:rgba(50,30,85,.18)}
+body.light-mode a{color:#493383}
+body.light-mode #themeToggle{font-weight:850}
+/* v0.9.24: align the Familiar Faces filter label and controls in one column */
+.rival-filters{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin:0 0 16px}
+.rival-filters .rival-filter-label{display:block;width:240px;text-align:center;align-self:flex-end;margin:0;color:inherit}
+.rival-filters .rival-meta-select,.rival-filters #cupOnlyToggle{display:block;box-sizing:border-box;width:240px;margin:0;align-self:flex-end;border-radius:12px}
+.rival-filters .rival-meta-select option{border:0;border-radius:0;padding:4px;background:#34205e;color:#fff}
+body.light-mode .rival-filters .rival-meta-select option{background:#eee3ff;color:#29203f;border-radius:0}

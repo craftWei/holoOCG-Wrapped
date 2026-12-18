@@ -27,6 +27,13 @@ function isHololiveEN(e){
 }
 async function exportHistory(year){if(busy)return;const allTime=year==='all';busy=true;exportErrors=[];report(0,"Finding tournaments…");try{
  report(1,auth?"Bushi Navi authentication header captured (value hidden).":"No Bushi Navi authentication header captured. Open My Events and refresh it before exporting.");
+ let playerName='';
+ try{
+  const profile=await get('/api/user/profile');
+  const candidates=[profile,profile.profile,profile.user,profile.user_profile,profile.player].filter(x=>x&&typeof x==='object');
+  playerName=candidates.map(x=>x.player_name??x.playerName??x.display_name??x.displayName??x.name??x.nickname).find(x=>typeof x==='string'&&x.trim())?.trim()||'';
+  report(2,playerName?'Player profile loaded: '+playerName:'Profile loaded, but player name was not found.');
+ }catch(err){const issue={event_id:'profile',index:0,error:'Profile lookup: '+safeError(err)};exportErrors.push(issue);report(2,'Could not retrieve player profile; tournament export will continue.');}
  const events=[];let total=Infinity,offset=0;
  while(offset<total){const r=await get('/api/user/my/event?past_event_display_flg=1&limit=20&offset='+offset);const series=Array.isArray(r)?r:(r.event_series||r.events||r.list||r.data||r.event_list||r.items||[]);if(!Array.isArray(series))throw Error('Unexpected event list response; keys: '+Object.keys(r||{}).join(', '));total=Number(r.total??r.total_count??r.count??(offset+series.length));for(const group of series){const children=group.events==null?[group]:(Array.isArray(group.events)?group.events:[group.events]);for(const e of children){if(e?.id)events.push({...e,series_title:e.event_series_title||group.title||e.series_title,organizer_name:e.organizer_name||group.organizer?.name||group.organizer_name});}}report(Math.min(4,1+offset/100),`Retrieved ${events.length} event records · auth header ${auth?"captured":"not captured"}`);offset+=series.length;if(!series.length||offset>5000)break;}
  if(!events.length)throw Error(`API returned zero event records (authentication header ${auth?"captured":"not captured"}). Open Bushi Navi My Events and refresh it, then retry.`);
@@ -48,7 +55,7 @@ async function exportHistory(year){if(busy)return;const allTime=year==='all';bus
   processed++;report(5+90*processed/Math.max(eligible.length,1),`Checked ${processed} of ${eligible.length} events · ${tournaments.length} in ${year} · ${errors.length} errors`);
  }
  if(!tournaments.length)throw Error(`No ${allTime?'all-time':year} tournaments could be identified from ${events.length} event records. Check your Bushi Navi login and event dates.`);
- const data={stoppedEarly,skippedGames,year:allTime?'all':year,tournaments,matches,errors};wrappedData=data;
+ const data={player_name:playerName,stoppedEarly,skippedGames,year:allTime?'all':year,tournaments,matches,errors};wrappedData=data;
  report(100,(stoppedEarly?"Stopped after 10 consecutive out-of-year events. ":"")+(allTime?"All-time export complete! Download your data below.":"Export complete! Opening your Wrapped…"),"done");if(!allTime)await browser.tabs.create({url:browser.runtime.getURL("wrapped.html")});
  }catch(err){report(exportProgress.percent,"Export error: "+err.message,"error");}finally{busy=false;}}
 browser.runtime.onMessage.addListener(m=>{if(m.type==='OPEN_WRAPPED')return browser.tabs.create({url:browser.runtime.getURL('wrapped.html')});if(m.type==='EXPORT'){if(busy)return Promise.resolve({started:false,reason:'An export is already running'});void exportHistory(m.year);return Promise.resolve({started:true});}if(m.type==='GET_EXPORT_PROGRESS')return Promise.resolve(exportProgress);if(m.type==='AUTH_STATUS')return Promise.resolve({captured:!!auth,header:auth?.name||null});if(m.type==='DOWNLOAD_ERROR_LOG'){download('bushi-export-errors.json',JSON.stringify(exportErrors,null,2),'application/json');return Promise.resolve({ok:true,count:exportErrors.length});}if(m.type==='DOWNLOAD_EXPORT'){if(!wrappedData)return Promise.resolve({ok:false,error:'No completed export available'});const year=wrappedData.year==='all'?'all-time':wrappedData.year;download('bushi-'+year+'-history.json',JSON.stringify(wrappedData,null,2),'application/json');download('bushi-'+year+'-tournaments.csv',csv(wrappedData.tournaments),'text/csv');download('bushi-'+year+'-matches.csv',csv(wrappedData.matches),'text/csv');return Promise.resolve({ok:true});}if(m.type==='WRAPPED_READY')return Promise.resolve({data:wrappedData});});
