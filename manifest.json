@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Bushi Stats Exporter",
-  "version": "1.2.2",
-  "description": "Developed by CraftWork. hOCG 2026 Wrapped and Bushi Navi exporter.",
+  "name": "Bushi Stats Exporter (0.9 alpha)",
+  "version": "0.9.7",
+  "description": "Unofficial fan-made hOCG Wrapped and Bushi Navi exporter. Developed by CraftWork. Not affiliated with or endorsed by COVER, hololive, Bushiroad, or Bushi Navi.",
   "permissions": [
     "webRequest",
     "downloads",

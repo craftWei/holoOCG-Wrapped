@@ -1,3 +1,6 @@
+UNOFFICIAL FAN-MADE PROJECT
+Unofficial fan-made tool. Not affiliated with or endorsed by COVER Corporation, hololive production, Bushiroad, or Bushi Navi.
+
 Bushi Stats Exporter v1.2.0, Developed by CraftWork.
 
 Install via Firefox about:debugging > This Firefox > Load Temporary Add-on > manifest.json.

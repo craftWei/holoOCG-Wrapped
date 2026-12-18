@@ -17,3 +17,5 @@
 .rivals-all{margin-top:12px;border:1px solid #ffffff35;border-radius:18px;padding:12px 18px;background:#ffffff0d;max-height:45vh}
 .rivals-all[hidden]{display:none}
 .mat-pile{gap:10px}.mat-card{margin:0 -8px 15px 0}.mat-card img{height:120px;width:185px;object-fit:contain;background:#ffffff12}
+
+.hocg-title-logo{display:block;width:min(360px,75%);max-height:110px;object-fit:contain;margin:20px auto 25px;filter:drop-shadow(0 5px 15px #0005)}

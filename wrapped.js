@@ -7,10 +7,10 @@ let slides=[],index=0,summary=null,currentData=null;
 const img=(file,alt,cls='')=>`<img src="assets/${encodeURIComponent(file)}" alt="${esc(alt)}" class="${cls}" loading="lazy">`;
 const cardArt={
  'HBP01-050':'EN_hBP01-050_P_02.png','HBP01-070':'EN_hBP01-070_02_P.png','HBP01-108':'EN_hBP01-108_P.png',
- 'HBP02-011':'EN_hBP02-011_P.png','HBP03-030':'EN_hBP03-030_P.png','HBP03-050':'EN_hBP03-050_P.png','HBP03-059':'EN_hBP03-059_P.png',
+ 'HBP02-011':'EN_hBP02-011_P.png','HBP03-004':'EN_hBP03-004_P.png','HBP03-030':'EN_hBP03-030_P.png','HBP03-050':'EN_hBP03-050_P.png','HBP03-059':'EN_hBP03-059_P.png',
  'HBP04-048':'EN_hBP04-048_P.png','HBP05-037':'EN_hBP05-037_P.png','HBP05-040':'EN_hBP05-040_P.png','HBP05-074':'EN_hBP05-074_P_02.png',
  'HBP06-013':'EN_hBP06-013_P.png','HBP06-020':'EN_hBP06-020_P.png','HBP06-041':'EN_hBP06-041_P02.png','HBP06-060':'EN_hBP06-060_P.png','HBP06-090':'EN_hBP06-090_P.png',
- 'HBP07-100':'EN_hBP07-100_P.png','HSD13-009':'EN_hSD13-009_P.png','HSD13-013':'EN_hSD13-013_P_02.png'};
+ 'HBP07-100':'EN_hBP07-100_P.png','HSD12-015':'EN_hSD12-015_P.png','HSD13-009':'EN_hSD13-009_P.png','HSD13-013':'EN_hSD13-013_P_02.png'};
 const cupRules=[
  [/elite spark entry cup/i,{winner:'FUWAMOCO Entry Cup Playmat',mat:'eliteSparkMat.jpg',pack:'01'}],
  [/curious universe entry cup/i,{winner:'Shiori Novella & Koseki Bijou Entry Cup Playmat',mat:'curiousUniverseMat.png',pack:'02'}],
@@ -61,6 +61,12 @@ function build(data){
    const rounds=matchByEvent.get(String(t.event_id))||[];const rw=rounds.filter(m=>m.result==='win').length;const extra=final.video.startsWith('kj')?(rw>=5?2:rw>=4?1:0):(rw>=4?2:rw>=3?1:0);for(let i=0;i<extra;i++)add(final.card,'card',final.label,{art:final.video.startsWith('kj')?'EN_hBP05-074_P_DX.png':undefined,variant:'final',category:'final'});
    if(isTop8(t)){const name=final.video.startsWith('kj')?'Gigi Murin hSD13-013 PR':'Mori Calliope hBP06-060 PR';const n=Number(t.rank)===1?4:Number(t.rank)===2?3:Number(t.rank)<=4?2:1;for(let i=0;i<n;i++)add(name,'card',final.label,{category:'final'});}
   }continue;}
+  if(/lunar\s*new\s*year.*(special\s*)?tournament/i.test(title)&&date>='2026-02-01'&&date<='2026-02-28'){
+   if(played)pack('01',title);
+   if(isWinner(t))add('FUWAMOCO hBP03-004 PR','card',title,{category:'winner'});
+   // The organizer's extra copy has an unknown recipient; do not infer it.
+   continue;
+  }
   const match=cupRules.find(([re])=>re.test(title));if(match){const rule=match[1];if(played&&rule.participation)add(rule.participation,'card',title,{category:'participation'});if(played&&rule.pack)pack(rule.pack,title);if(played&&rule.packByMonth){const mo=Number(date.slice(5,7));if(mo===4||mo===3)pack('02',title);else if(mo===5||mo===6)pack('03',title);}
    if(isTop8(t)&&rule.top8)add(rule.top8,'card',title,{category:'top8'});if(isWinner(t)&&rule.winner)add(rule.winner,/playmat/i.test(rule.winner)?'mat':'card',title,{mat:/playmat/i.test(rule.winner)?rule.mat:undefined,category:'winner'});continue;}
   if(played&&/(monthly|shop tournament|local tournament)/i.test(title)){const mo=Number(date.slice(5,7));if(mo>=1&&mo<=12)pack(String(Math.ceil(mo/2)).padStart(2,'0'),title,mo>=7&&mo<=8||mo>=11);}
