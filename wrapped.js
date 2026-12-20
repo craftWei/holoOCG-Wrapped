@@ -157,7 +157,7 @@ async function generateSummaryPng(){
  const s=exportScope==="cups"?{...summary,...summary.cupSummary}:summary,c=document.createElement('canvas');c.width=1200;c.height=1950;const x=c.getContext('2d');
  const chosen=s.prizeChoices?.[selectedPrizeIndex];if(chosen){s.mostCard=chosen.name;s.mostCardNo=chosen.no;s.mostCardCount=chosen.count;s.mostCardImage=chosen.art;}
  const light=document.body.classList.contains('light-mode');
- const ink=light?'#42234d':ink,accent=light?'#842e75':accent,panel=light?'#ffffffdd':'#ffffff55';
+ const ink=light?'#42234d':'#ffffff',accent=light?'#842e75':'#d7ff8c',panel=light?'#ffffffdd':'#ffffff55';
  const g=x.createLinearGradient(0,0,1200,1950);g.addColorStop(0,light?'#fff7fd':'#211248');g.addColorStop(.55,light?'#f8dbea':'#523182');g.addColorStop(1,light?'#efd2fa':'#ae55bd');x.fillStyle=g;x.fillRect(0,0,1200,1950);
  function text(t,a,b,size=42,color=ink){x.fillStyle=color;x.font=`bold ${size}px system-ui`;x.fillText(String(t),a,b);}
  function box(a,b,w,h,color=panel){x.fillStyle=color;x.beginPath();x.roundRect(a,b,w,h,28);x.fill();}
