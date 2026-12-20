@@ -23,7 +23,7 @@ const specialTitles=[
 function normalizedTitle(value){return String(value||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();}
 function isHololiveEN(e){
  const titles=[e.series_title,e.event_series_title,e.name,e.title,e.event?.series_title,e.event?.title,e.game?.name,e.game_name,e.game_title].filter(Boolean);
- return titles.some(v=>{const t=normalizedTitle(v);return /hololive|\bhocg(?:e|en)?\b/.test(t)||specialTitles.some(x=>normalizedTitle(x)===t)||/^unsanctioned_(?:cmb hololive local april 18|anime north hololive tournament may-23-2026 3:00 pm \(est\))$/.test(t);});
+ return titles.some(v=>{const t=normalizedTitle(v);return /hololive|\bhocg(?:e|en)?\b|bloom\s+cup/.test(t)||specialTitles.some(x=>normalizedTitle(x)===t)||/^unsanctioned_(?:cmb hololive local april 18|anime north hololive tournament may-23-2026 3:00 pm \(est\))$/.test(t);});
 }
 async function exportHistory(year){if(busy)return;const allTime=year==='all';busy=true;exportErrors=[];report(0,"Finding tournaments…");try{
  report(1,auth?"Bushi Navi authentication header captured (value hidden).":"No Bushi Navi authentication header captured. Open My Events and refresh it before exporting.");
