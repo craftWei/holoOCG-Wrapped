@@ -91,3 +91,10 @@ body.light-mode .export-dialog button:hover,body.light-mode .export-dialog butto
 body.light-mode .export-dialog input[type=radio]{accent-color:#a11669}
 
 .demo-art-multi{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;width:min(650px,95%)}.demo-art-multi img{width:min(48%,300px);height:auto;max-height:210px;object-fit:contain}.demo-art-multi img:only-child{width:min(100%,400px)}@media(max-width:520px){.demo-art-multi{gap:6px;padding:8px}.demo-art-multi img{max-height:145px}}
+
+/* User-supplied trophy mascots replace the previous generated trophy. */
+.champion-trophy-pair{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 auto 14px;max-width:100%}
+.champion .champion-trophy-pair img{width:calc(50% - 6px);height:auto;max-height:190px;aspect-ratio:1;object-fit:contain;border-radius:16px;background:#ffffff12}
+@media(max-width:650px){.champion .champion-trophy-pair img{max-height:150px}}
+
+.champion .trophy-art-credit{display:block;letter-spacing:.02em;font-size:.85rem;color:#f3d9fc;margin:0 0 14px}body.light-mode .champion .trophy-art-credit{color:#852057}
