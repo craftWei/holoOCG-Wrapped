@@ -92,9 +92,10 @@ body.light-mode .export-dialog input[type=radio]{accent-color:#a11669}
 
 .demo-art-multi{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap;width:min(650px,95%)}.demo-art-multi img{width:min(48%,300px);height:auto;max-height:210px;object-fit:contain}.demo-art-multi img:only-child{width:min(100%,400px)}@media(max-width:520px){.demo-art-multi{gap:6px;padding:8px}.demo-art-multi img{max-height:145px}}
 
-/* User-supplied trophy mascots replace the previous generated trophy. */
-.champion-trophy-pair{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 auto 14px;max-width:100%}
-.champion .champion-trophy-pair img{width:calc(50% - 6px);height:auto;max-height:190px;aspect-ratio:1;object-fit:contain;border-radius:16px;background:#ffffff12}
-@media(max-width:650px){.champion .champion-trophy-pair img{max-height:150px}}
-
-.champion .trophy-art-credit{display:block;letter-spacing:.02em;font-size:.85rem;color:#f3d9fc;margin:0 0 14px}body.light-mode .champion .trophy-art-credit{color:#852057}
+/* Mafu artwork: compact, responsive, with visible attribution. */
+.mafu-feature{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(230px,42vw);margin:18px auto 0;padding:9px;border-radius:20px;background:#ffffff14;box-shadow:0 8px 25px #140d2940}
+.mafu-feature img{display:block;width:100%;max-height:190px;aspect-ratio:1;object-fit:contain;border-radius:13px}
+.mafu-feature small{font-size:.78rem;color:#e6dafa;letter-spacing:.02em}
+body.light-mode .mafu-feature{background:#ffffff8c}body.light-mode .mafu-feature small{color:#852057}
+.champion-trophy-pair{display:flex;justify-content:center;gap:12px;align-items:center}.champion .champion-trophy-pair img{width:calc(50% - 6px);height:auto;max-height:190px;aspect-ratio:1;object-fit:contain;border-radius:16px}.champion .trophy-art-credit{display:block;letter-spacing:.02em;font-size:.85rem;color:#f3d9fc;margin:8px 0 14px}body.light-mode .champion .trophy-art-credit{color:#852057}
+@media(max-width:650px){.mafu-feature{width:min(165px,42vw);margin-top:12px}.mafu-feature img{max-height:135px}.champion .champion-trophy-pair img{max-height:150px}}
