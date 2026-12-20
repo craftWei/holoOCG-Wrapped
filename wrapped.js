@@ -156,22 +156,24 @@ async function generateSummaryPng(){
  if(!summary)return;
  const s=exportScope==="cups"?{...summary,...summary.cupSummary}:summary,c=document.createElement('canvas');c.width=1200;c.height=1950;const x=c.getContext('2d');
  const chosen=s.prizeChoices?.[selectedPrizeIndex];if(chosen){s.mostCard=chosen.name;s.mostCardNo=chosen.no;s.mostCardCount=chosen.count;s.mostCardImage=chosen.art;}
- const g=x.createLinearGradient(0,0,1200,1950);g.addColorStop(0,'#211248');g.addColorStop(.55,'#523182');g.addColorStop(1,'#ae55bd');x.fillStyle=g;x.fillRect(0,0,1200,1950);
- function text(t,a,b,size=42,color='white'){x.fillStyle=color;x.font=`bold ${size}px system-ui`;x.fillText(String(t),a,b);}
- function box(a,b,w,h,color='#ffffff55'){x.fillStyle=color;x.beginPath();x.roundRect(a,b,w,h,28);x.fill();}
- text('✦ HOLOLIVE OCG WRAPPED',75,125,43,'#d7ff8c');text(exportScope==='cups'?'CUPS ONLY':'ALL EVENTS',760,125,34,'#d7ff8c');text((String(s.year).toLowerCase()==='all'||String(s.year).toLowerCase()==='all-time'?'ALL TIME · YOUR HISTORY, YOUR LEGEND':s.year+' · YOUR YEAR, YOUR LEGEND'),75,225,62);
+ const light=document.body.classList.contains('light-mode');
+ const ink=light?'#42234d':ink,accent=light?'#842e75':accent,panel=light?'#ffffffdd':'#ffffff55';
+ const g=x.createLinearGradient(0,0,1200,1950);g.addColorStop(0,light?'#fff7fd':'#211248');g.addColorStop(.55,light?'#f8dbea':'#523182');g.addColorStop(1,light?'#efd2fa':'#ae55bd');x.fillStyle=g;x.fillRect(0,0,1200,1950);
+ function text(t,a,b,size=42,color=ink){x.fillStyle=color;x.font=`bold ${size}px system-ui`;x.fillText(String(t),a,b);}
+ function box(a,b,w,h,color=panel){x.fillStyle=color;x.beginPath();x.roundRect(a,b,w,h,28);x.fill();}
+ text('✦ HOLOLIVE OCG WRAPPED',75,125,43,accent);text(exportScope==='cups'?'CUPS ONLY':'ALL EVENTS',760,125,34,accent);text((String(s.year).toLowerCase()==='all'||String(s.year).toLowerCase()==='all-time'?'ALL TIME · YOUR HISTORY, YOUR LEGEND':s.year+' · YOUR YEAR, YOUR LEGEND'),75,225,62);
  const values=[['TOURNAMENTS',s.tournaments],['ROUNDS',s.rounds],['WINS',s.wins],['LOSSES',s.losses],['DRAWS',s.draws],['WIN RATE',s.winRate]];
- values.forEach(([label,value],i)=>{const a=75+(i%2)*530,b=300+Math.floor(i/2)*190;box(a,b,495,165);text(label,a+25,b+48,27,'#ffffff');text(value,a+25,b+123,60);});
- box(75,890,1030,170);text('✦ THE PRIZE CHASE',110,949,35,'#d7ff8c');text(s.cupWins+' Cup wins · '+s.cupTop8+' Top 8s',110,1000,42);text(s.packs+' estimated promo packs',110,1037,25);
- box(75,1090,1030,320);text('MOST PLAYED META',108,1144,30,'#d7ff8c');
- await drawImageContained(x,s.metaImage,100,1170,530,215);text(s.meta,660,1260,33);text(s.metaRounds+' rounds played',660,1310,27,'#ffffff');
- box(75,1440,1030,360);text("CARD I'M BRAGGING ABOUT",108,1496,30,'#d7ff8c');
+ values.forEach(([label,value],i)=>{const a=75+(i%2)*530,b=300+Math.floor(i/2)*190;box(a,b,495,165);text(label,a+25,b+48,27,ink);text(value,a+25,b+123,60);});
+ box(75,890,1030,170);text('✦ THE PRIZE CHASE',110,949,35,accent);text(s.cupWins+' Cup wins · '+s.cupTop8+' Top 8s',110,1000,42);text(s.packs+' estimated promo packs',110,1037,25);
+ box(75,1090,1030,320);text('MOST PLAYED META',108,1144,30,accent);
+ await drawImageContained(x,s.metaImage,100,1170,530,215);text(s.meta,660,1260,33);text(s.metaRounds+' rounds played',660,1310,27,ink);
+ box(75,1440,1030,360);text("CARD I'M BRAGGING ABOUT",108,1496,30,accent);
  await drawImageContained(x,s.mostCardImage,105,1520,190,250);
- x.font='bold 32px system-ui';x.fillStyle='#fff';const words=s.mostCard.split(' ');let line='',lineY=1605;for(const word of words){const next=line?line+' '+word:word;if(x.measureText(next).width>735&&line){text(line,330,lineY,32);lineY+=44;line=word;}else line=next;}if(line)text(line,330,lineY,32);
- text(s.mostCardNo,330,1705,28,'#ffffff');text(s.mostCardCount+' estimated copies',330,1752,27);
- text('Developed by CraftWork ✦',75,1858,30,'#ffffff');
-  text('Unofficial fan-made tool. Not affiliated with or endorsed by',75,1900,21,'#ffffff');
-  text('Bushiroad, COVER Corporation, or hololive production.',75,1928,21,'#ffffff');
+ x.font='bold 32px system-ui';x.fillStyle=ink;const words=s.mostCard.split(' ');let line='',lineY=1605;for(const word of words){const next=line?line+' '+word:word;if(x.measureText(next).width>735&&line){text(line,330,lineY,32);lineY+=44;line=word;}else line=next;}if(line)text(line,330,lineY,32);
+ text(s.mostCardNo,330,1705,28,ink);text(s.mostCardCount+' estimated copies',330,1752,27);
+ text('Developed by CraftWork ✦',75,1858,30,ink);
+  text('Unofficial fan-made tool. Not affiliated with or endorsed by',75,1900,21,ink);
+  text('Bushiroad, COVER Corporation, or hololive production.',75,1928,21,ink);
  c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`hocg-${exportScope}-${String(s.year).toLowerCase().startsWith("all")?"all-time":s.year}-wrapped-summary.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},'image/png');
 };
 
