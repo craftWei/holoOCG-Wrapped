@@ -98,4 +98,40 @@ body.light-mode .export-dialog input[type=radio]{accent-color:#a11669}
 .mafu-feature small{font-size:.78rem;color:#e6dafa;letter-spacing:.02em}
 body.light-mode .mafu-feature{background:#ffffff8c}body.light-mode .mafu-feature small{color:#852057}
 .champion-trophy-pair{display:flex;justify-content:center;gap:12px;align-items:center}.champion .champion-trophy-pair img{width:calc(50% - 6px);height:auto;max-height:190px;aspect-ratio:1;object-fit:contain;border-radius:16px}.champion .trophy-art-credit{display:block;letter-spacing:.02em;font-size:.85rem;color:#f3d9fc;margin:8px 0 14px}body.light-mode .champion .trophy-art-credit{color:#852057}
-@media(max-width:650px){.mafu-feature{width:min(165px,42vw);margin-top:12px}.mafu-feature img{max-height:135px}.champion .champion-trophy-pair img{max-height:150px}}
+@media(max-width:650px){.mafu-feature{width:min(165px,42vw);margin-top:12px}.mafu-feature img{max-height:135px}.champion .champion-trophy-pair img{max-height:150px}}/* Bushi Wrapped: All-Time monthly year selector, dark and light */
+#monthYearSelect {
+  appearance: auto;
+  box-sizing: border-box;
+  min-width: 132px;
+  padding: 11px 34px 11px 14px;
+  border: 2px solid #bc91f3;
+  border-radius: 12px;
+  background: #342459;
+  color: #f9f2ff;
+  color-scheme: dark;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.35;
+  cursor: pointer;
+  box-shadow: 0 3px 12px #0a061b33;
+}
+#monthYearSelect option {
+  background: #342459;
+  color: #f9f2ff;
+}
+#monthYearSelect:hover { border-color: #e5b9ff; }
+#monthYearSelect:focus-visible { outline: 3px solid #d7ff8c; outline-offset: 3px; }
+body.light-mode #monthYearSelect {
+  background: #fff8fc;
+  color: #582249;
+  border-color: #a3407b;
+  color-scheme: light;
+  box-shadow: 0 3px 12px #762c5630;
+}
+body.light-mode #monthYearSelect option {
+  background: #fff8fc;
+  color: #582249;
+}
+body.light-mode #monthYearSelect:hover { border-color: #762352; }
+body.light-mode #monthYearSelect:focus-visible { outline-color: #a3407b; }
+
