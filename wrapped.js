@@ -1,6 +1,6 @@
 'use strict';
 // Bushi Wrapped 1.0
-const WRAPPED_VERSION='1.0';
+const WRAPPED_VERSION='1.0.2';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'0%';
 const stat=(v,label)=>`<div class="card"><div class="number">${esc(v)}</div><div class="label">${esc(label)}</div></div>`;
@@ -49,6 +49,7 @@ function build(data){
  const isCup=t=>/(bloom|selection|entry)\s+cup/i.test(t.tournament_name||'');
  const isTop8=t=>Number(t.rank)>=1&&Number(t.rank)<=8;
  const isWinner=t=>Number(t.rank)===1||(/bloom\s+cup\s+dx/i.test(String(t.tournament_name||''))&&!/final\s+challenge/i.test(String(t.tournament_name||''))&&Number(t.rank)===2&&Number(t.match_point)===5);
+ const isTriosEvent=t=>/trios/i.test(String(t.tournament_name||''))||/bloom\s+cup\s+dx\s+26\s+festa\s+torrance\s*,?\s*ca\s*\(usa\)/i.test(String(t.tournament_name||''));
  const cups=ts.filter(isCup),cupWins=cups.filter(isWinner).length,cupTop8=cups.filter(isTop8).length;
  const venues=new Map();for(const t of ts.filter(t=>!venueCupOnly||isCup(t))){const name=t.organizer||'Unknown venue';if(!venues.has(name))venues.set(name,{name,events:0,w:0,l:0,d:0,cupWins:0,top8:0,eventTops:0});const v=venues.get(name);v.events++;if(isWinner(t))v.eventTops++;if(isCup(t)&&isWinner(t))v.cupWins++;if(isCup(t)&&isTop8(t))v.top8++;for(const m of matchByEvent.get(String(t.event_id))||[]){if(m.result==='win')v.w++;else if(m.result==='loss')v.l++;else if(m.result==='draw')v.d++;}}
  const countryOf=t=>{const text=[t.country,t.location,t.venue_address,t.organizer,t.tournament_name].filter(Boolean).join(' | ');const rules=[['Canada',/\b(canada|ontario|toronto|montreal|vancouver|ottawa|markham|richmond,? bc)\b/i],['United States',/\b(usa|united states|philadelphia|houston|pasadena|new york|california|texas|pennsylvania|,?\s*(?:pa|tx|ca|ny)\b)\b/i],['United Kingdom',/\b(united kingdom|manchester|england|scotland|wales)\b/i],['Indonesia',/\b(indonesia|jakarta)\b/i],['Australia',/\b(australia|melbourne|sydney)\b/i],['Japan',/\b(japan|tokyo|osaka)\b/i]];const found=rules.filter(([name,re])=>re.test(text)).map(([name])=>name);return found.length===1?found[0]:null;};
@@ -69,14 +70,14 @@ function build(data){
  const visibleEras=eras.filter(e=>e.n>0);const busiestMeta=[...visibleEras].sort((a,b)=>b.n-a.n)[0]||{name:'No recorded meta',file:null,n:0},maxEra=Math.max(1,...visibleEras.map(e=>e.n));
  auditRows=[];const rewards=new Map();const add=(name,kind,source,opts={})=>{if(!name)return;const no=name.match(/h(?:BP|SD|Y)\d{2}-\d{3}/i)?.[0].toUpperCase()||null;const art=opts.art||cardArt[no]||opts.mat||null;const key=kind==='pack'?'pack:'+name.toLowerCase():kind==='mat'?'mat:'+name.toLowerCase():`card:${no}:${opts.variant||'regular'}`;if(!rewards.has(key))rewards.set(key,{name,no,kind,art,count:0,source,estimated:!!opts.estimated,category:opts.category||kind});rewards.get(key).count++;auditRows.push({event:source,prize:name,category:opts.category||kind,estimated:!!opts.estimated,kind});};
  const pack=(vol,source,estimated=false,packYear=2026)=>add(`Monthly Tournament Pack Vol.${vol} ${packYear}`,'pack',source,{estimated});
- const assignedPromos={advent:new Set(),live:new Set()};for(const t of ts){const title=String(t.tournament_name||''),date=String(t.date||''),played=(matchByEvent.get(String(t.event_id))||[]).length>0;
+ const assignedPromos={advent:new Set(),live:new Set()};for(const t of ts){if(isTriosEvent(t))continue;const title=String(t.tournament_name||''),date=String(t.date||''),played=(matchByEvent.get(String(t.event_id))||[]).length>0;
   const final=finalEvents.find(e=>e.pattern.test(title)&&date>=e.start&&date<e.end);
   if(final){if(played){add(final.card,'card',final.label,{art:final.video.startsWith('kj')?'EN_hBP05-074_P_DX.png':undefined,variant:'final',category:'final'});add(final.label+' Playmat','mat',final.label,{mat:final.mat,category:'final'});
    const rounds=matchByEvent.get(String(t.event_id))||[];const rw=rounds.filter(m=>m.result==='win').length;const extra=final.video.startsWith('kj')?(rw>=5?2:rw>=4?1:0):(rw>=4?2:rw>=3?1:0);for(let i=0;i<extra;i++)add(final.card,'card',final.label,{art:final.video.startsWith('kj')?'EN_hBP05-074_P_DX.png':undefined,variant:'final',category:'final'});
    if(isTop8(t)){const name=final.video.startsWith('kj')?'Gigi Murin hSD13-013 PR':'Mori Calliope hBP06-060 PR';const n=Number(t.rank)===1?4:Number(t.rank)===2?3:Number(t.rank)<=4?2:1;for(let i=0;i<n;i++)add(name,'card',final.label,{category:'final',art:final.video.startsWith('kj')?'EN_hSD13-013_P_02.png':undefined,variant:final.video.startsWith('kj')?'dx-final-gigi':'regular'});}
   }continue;}
       if(date.startsWith('2025')){
-     if(/trios/i.test(title))continue;
+     if(isTriosEvent(t))continue;
        if(/bloom\s+cup\s+dx/i.test(title)&&!/final\s+challenge/i.test(title)){
         if(played)add('IRyS hBP01-030 PR','card',title,{category:'participation',art:'EN_hBP01-030_P_02.png',variant:'2025-dx'});
         if(isTop8(t))add('Pavolia Reine hBP02-023 PR','card',title,{category:'top8',art:'EN_hBP02-023_P.png',variant:'2025-dx'});
@@ -159,7 +160,7 @@ if(/lunar\s*new\s*year.*(special\s*)?tournament/i.test(title)&&date>='2026-02-01
   const prompt=totalDemos===1?'Was this your first step into the game?':'Did you at least teach someone the ropes while you farmed those demos?';
   const periods=[earlyDemos.length?`${earlyDemos.length} shop demo${earlyDemos.length===1?'':'s'} through October 31`:'',laterDemos.length?`${laterDemos.length} Live Start demo${laterDemos.length===1?'':'s'} after October 31`:''].filter(Boolean).join(' · ');
   slides.splice(Math.max(0,slides.findIndex(v=>/DX.*Challenge|Final Challenge/i.test(v))),0,frame('SPECIAL EVENT',`<span class="accent">${totalDemos} demo ${totalDemos===1?'session':'sessions'}.</span><br>${earlyDemos.length&&laterDemos.length?'You collected both eras.':'A little demo. A lot of dedication.'}`,`<div class="demo-slide"><p class="subtitle">${periods}</p><div class="demo-art demo-art-multi">${icons}</div><p class="demo-punchline"><strong>${prompt}</strong></p></div>`));
- const trios=ts.filter(t=>/trios/i.test(String(t.tournament_name||'')));if(trios.length){slides.splice(Math.max(0,slides.findIndex(v=>v.includes('demo-art-multi'))+1),0,frame('SPECIAL EVENT',`<span class="accent">TRIOS!</span><br>Three players. One team.`,`<p class="subtitle">You made it to ${trios.length} TRIOS ${trios.length===1?'event':'events'}! The prizing was a little too chaotic to untangle, so TRIOS-specific rewards aren't estimated here. But the memories? Those are all yours. ✦</p><div class="mafu-feature" style="max-width:300px;margin:16px auto">${img('mafu-trios-crying-trophy.png','Crying trophy mascot by Mafu')}<small>Artwork by Mafu</small></div>`));}
+ const trios=ts.filter(isTriosEvent);if(trios.length){slides.splice(Math.max(0,slides.findIndex(v=>v.includes('demo-art-multi'))+1),0,frame('SPECIAL EVENT',`<span class="accent">TRIOS!</span><br>Three players. One team.`,`<p class="subtitle">You made it to ${trios.length} TRIOS ${trios.length===1?'event':'events'}! The prizing was a little too chaotic to untangle, so TRIOS-specific rewards aren't estimated here. But the memories? Those are all yours. ✦</p><div class="mafu-feature" style="max-width:300px;margin:16px auto">${img('mafu-trios-crying-trophy.png','Crying trophy mascot by Mafu')}<small>Artwork by Mafu</small></div>`));}
  }
  summary={year,cupSummary:(()=>{const ids=new Set(ts.filter(isCup).map(t=>String(t.event_id)));const cm=ms.filter(m=>ids.has(String(m.event_id)));const w=cm.filter(m=>/win/i.test(String(m.result||""))).length;const l=cm.filter(m=>/lose|loss/i.test(String(m.result||""))).length;return {tournaments:ids.size,rounds:cm.length,wins:w,losses:l,draws:Math.max(0,cm.length-w-l),winRate:cm.length?Math.round(w/cm.length*100)+"%":"0%"};})(),tournaments:ts.length,rounds:ms.length,wins,losses,draws,winRate:pct(wins,wins+losses+draws),cupWins,cupTop8,packs:packs.reduce((n,r)=>n+r.count,0),meta:busiestMeta.name,metaImage:busiestMeta.file,metaRounds:busiestMeta.n,exportPrizeLabel,prizeChoices:[...cards].sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name)).map(r=>({name:r.name,no:r.no,count:r.count,art:r.art,category:r.category})),mostCard:most?.name||'None',mostCardNo:most?.no||'',mostCardCount:most?.count||0,mostCardImage:most?.art||null};index=0;show();
 }
@@ -204,7 +205,8 @@ async function generateSummaryPng(){
  const g=x.createLinearGradient(0,0,1200,1950);g.addColorStop(0,light?'#fff7fd':'#211248');g.addColorStop(.55,light?'#f8dbea':'#523182');g.addColorStop(1,light?'#efd2fa':'#ae55bd');x.fillStyle=g;x.fillRect(0,0,1200,1950);
  function text(t,a,b,size=42,color=ink){x.fillStyle=color;x.font=`bold ${size}px system-ui`;x.fillText(String(t),a,b);}
  function box(a,b,w,h,color=panel){x.fillStyle=color;x.beginPath();x.roundRect(a,b,w,h,28);x.fill();}
- text('✦ HOLOLIVE OCG WRAPPED',75,125,43,accent);text(exportScope==='cups'?'CUPS ONLY':'ALL EVENTS',760,125,34,accent);text((String(s.year).toLowerCase()==='all'||String(s.year).toLowerCase()==='all-time'?'ALL TIME · YOUR HISTORY, YOUR LEGEND':s.year+' · YOUR YEAR, YOUR LEGEND'),75,225,62);
+ text('✦ HOLOLIVE OCG WRAPPED',75,125,43,accent);text(exportScope==='cups'?'CUPS ONLY':'ALL EVENTS',760,125,34,accent);const headline=(String(s.year).toLowerCase()==='all'||String(s.year).toLowerCase()==='all-time'?'ALL TIME · YOUR HISTORY, YOUR LEGEND':s.year+' · YOUR YEAR, YOUR LEGEND');
+   let headlineSize=62;x.font=`bold ${headlineSize}px system-ui`;while(x.measureText(headline).width>1050&&headlineSize>28){headlineSize-=2;x.font=`bold ${headlineSize}px system-ui`;}text(headline,75,225,headlineSize);
  const values=[['TOURNAMENTS',s.tournaments],['ROUNDS',s.rounds],['WINS',s.wins],['LOSSES',s.losses],['DRAWS',s.draws],['WIN RATE',s.winRate]];
  values.forEach(([label,value],i)=>{const a=75+(i%2)*530,b=300+Math.floor(i/2)*190;box(a,b,495,165);text(label,a+25,b+48,27,ink);text(value,a+25,b+123,60);});
  box(75,890,1030,170);text('✦ THE PRIZE CHASE',110,949,35,accent);text(s.cupWins+' Cup wins · '+s.cupTop8+' Top 8s',110,1000,42);text(s.packs+' estimated promo packs',110,1037,25);
