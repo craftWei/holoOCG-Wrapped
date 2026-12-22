@@ -1,6 +1,6 @@
 'use strict';
 // Bushi Wrapped 1.0
-const WRAPPED_VERSION='1.0.2';
+const WRAPPED_VERSION='1.0.3';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'0%';
 const stat=(v,label)=>`<div class="card"><div class="number">${esc(v)}</div><div class="label">${esc(label)}</div></div>`;
@@ -46,7 +46,7 @@ function build(data){
  const year=data.year||2026,allTime=String(year).toLowerCase()==='all'||String(year).toLowerCase()==='all-time',ts=data.tournaments.filter(t=>t.history_status==='completed'),ms=data.matches.map(m=>String(m.result??'').trim().toLowerCase()==='unknown'?{...m,result:'loss',wins:0,losses:1,draws:0,doubleLoss:true}:m);
  const wins=ms.filter(m=>m.result==='win').length,losses=ms.filter(m=>m.result==='loss').length,draws=ms.filter(m=>m.result==='draw').length;
  const matchByEvent=new Map();for(const m of ms){const key=String(m.event_id);if(!matchByEvent.has(key))matchByEvent.set(key,[]);matchByEvent.get(key).push(m);}
- const isCup=t=>/(bloom|selection|entry)\s+cup/i.test(t.tournament_name||'');
+ const isCup=t=>/(bloom|selection|entry)\s+cup/i.test(t.tournament_name||'')||(String(t.date||'').startsWith('2025')&&/halloween/i.test(String(t.tournament_name||'')));
  const isTop8=t=>Number(t.rank)>=1&&Number(t.rank)<=8;
  const isWinner=t=>Number(t.rank)===1||(/bloom\s+cup\s+dx/i.test(String(t.tournament_name||''))&&!/final\s+challenge/i.test(String(t.tournament_name||''))&&Number(t.rank)===2&&Number(t.match_point)===5);
  const isTriosEvent=t=>/trios/i.test(String(t.tournament_name||''))||/bloom\s+cup\s+dx\s+26\s+festa\s+torrance\s*,?\s*ca\s*\(usa\)/i.test(String(t.tournament_name||''));
