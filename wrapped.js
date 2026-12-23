@@ -1,6 +1,6 @@
 'use strict';
 // Bushi Wrapped 1.0
-const WRAPPED_VERSION='1.0.3';
+const WRAPPED_VERSION='1.0.4';
 const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pct=(n,d)=>d?(100*n/d).toFixed(1)+'%':'0%';
 const stat=(v,label)=>`<div class="card"><div class="number">${esc(v)}</div><div class="label">${esc(label)}</div></div>`;
@@ -191,10 +191,34 @@ async function startMusic(){if(!musicEnabled||!music.paused)return;try{await mus
 $('volume').oninput=e=>{music.volume=Number(e.target.value)/100;$('volumeText').textContent=e.target.value+'%';if(music.volume>0)musicEnabled=true;startMusic();};
 $('mute').onclick=()=>{musicEnabled=!musicEnabled;music.muted=!musicEnabled;$('mute').textContent=musicEnabled?'♫':'🔇';if(musicEnabled)startMusic();};
 document.addEventListener('pointerdown',startMusic,{once:true});
-async function drawImageContained(ctx,file,x,y,w,h){
- if(!file)return false;
- try{const image=new Image();image.src='assets/'+encodeURIComponent(file);await image.decode();const scale=Math.min(w/image.naturalWidth,h/image.naturalHeight);const dw=image.naturalWidth*scale,dh=image.naturalHeight*scale;ctx.drawImage(image,x+(w-dw)/2,y+(h-dh)/2,dw,dh);return true;}catch(err){console.warn('Could not load summary image',file,err);return false;}
-}
+  // Fetch image bytes first. On file://, inaccessible assets are skipped rather than
+  // drawing an opaque image that permanently taints the summary canvas.
+  const skippedSummaryArtwork=[];
+  async function drawImageContained(ctx,file,x,y,w,h){
+   if(!file)return false;
+   let objectUrl=null;
+   try{
+    const assetUrl=new URL('assets/'+encodeURIComponent(file),document.baseURI);
+    const response=await fetch(assetUrl.href);
+    if(!response.ok)throw Error('Artwork request failed: '+response.status);
+    const blob=await response.blob();
+    if(!blob.size||!blob.type.startsWith('image/'))throw Error('Not a readable image');
+    objectUrl=URL.createObjectURL(blob);
+    const image=new Image();image.src=objectUrl;await image.decode();
+    // Verify on a disposable canvas before drawing on the real export.
+    const probe=document.createElement('canvas');probe.width=1;probe.height=1;
+    probe.getContext('2d').drawImage(image,0,0,1,1);
+    probe.toDataURL('image/png');
+    const scale=Math.min(w/image.naturalWidth,h/image.naturalHeight);
+    const dw=image.naturalWidth*scale,dh=image.naturalHeight*scale;
+    ctx.drawImage(image,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+    return true;
+   }catch(err){
+    skippedSummaryArtwork.push(file);
+    console.warn('Skipping PNG artwork that cannot be exported safely:',file,err);
+    return false;
+   }finally{if(objectUrl)URL.revokeObjectURL(objectUrl);}
+  }
 $('save').onclick=()=>{let modal=document.getElementById('exportModal');if(!modal){modal=document.createElement('div');modal.id='exportModal';modal.className='export-overlay';modal.innerHTML='<div class="export-dialog" role="dialog" aria-modal="true" aria-label="Save summary PNG"><h2>Save Summary PNG</h2><p>Choose which events to include in the image.</p><label><input type="radio" name="exportScope" value="all" checked> All events</label><label><input type="radio" name="exportScope" value="cups"> Cups only</label><label for="exportPrizeSelect">Card I’m bragging about</label><select id="exportPrizeSelect" aria-label="Choose prize card"></select><div><button type="button" id="exportCancel">Cancel</button><button type="button" id="exportConfirm">Generate PNG</button></div></div>';document.body.appendChild(modal);modal.querySelector('#exportCancel').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove()});modal.querySelector('#exportConfirm').onclick=()=>{exportScope=modal.querySelector('input[name="exportScope"]:checked').value;selectedPrizeIndex=Number(modal.querySelector("#exportPrizeSelect").value)||0;modal.remove();generateSummaryPng();};}const picker=modal.querySelector("#exportPrizeSelect");picker.replaceChildren();(summary?.prizeChoices||[]).forEach((r,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=r.name+" ("+r.count+" estimated)";picker.appendChild(o)});picker.disabled=!picker.options.length;picker.value=String(Math.min(selectedPrizeIndex,Math.max(0,picker.options.length-1)));modal.querySelector('input[value="'+exportScope+'"]')?.click();};
 async function generateSummaryPng(){
  if(!summary)return;
@@ -219,7 +243,16 @@ async function generateSummaryPng(){
  text('Developed by CraftWork ✦',75,1858,30,ink);
   text('Unofficial fan-made tool. Not affiliated with or endorsed by',75,1900,21,ink);
   text('Bushiroad, COVER Corporation, or hololive production.',75,1928,21,ink);
- c.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`hocg-${exportScope}-${String(s.year).toLowerCase().startsWith("all")?"all-time":s.year}-wrapped-summary.png`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);},'image/png');
+    try{
+    c.toBlob(blob=>{
+     if(!blob){alert('PNG export failed. Please try opening Wrapped through a local web server.');return;}
+     const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
+     a.download=`hocg-${exportScope}-${String(s.year).toLowerCase().startsWith('all')?'all-time':s.year}-wrapped-summary.png`;
+     a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+     if(skippedSummaryArtwork.length)alert('PNG saved, but some artwork could not be included because the browser blocked local image access: '+[...new Set(skippedSummaryArtwork)].join(', '));
+    },'image/png');
+   }catch(err){console.error('PNG export blocked:',err);alert('PNG export was blocked by browser image security. Try opening Wrapped through a local web server.');}
+
 };
 
 if(typeof browser!=='undefined'&&browser.runtime)browser.runtime.sendMessage({type:'WRAPPED_READY'}).then(r=>{if(r?.data)build(r.data);}).catch(()=>{});
